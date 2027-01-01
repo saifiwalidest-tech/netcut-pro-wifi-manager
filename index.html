@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetCut Pro — منصة إدارة وتسيير شبكة الواي فاي</title>
+  <meta name="description" content="منصة عصرية لإدارة وتسيير شبكة الواي فاي، فحص الأجهزة المتصلة، التحكم في السرعة، وحظر أو السماح للأجهزة بواجهة عربية وإنجليزية مستوحاة من elmoCut." />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <line x1="12" y1="20" x2="12.01" y2="20" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="brandTitle">NetCut Pro</h1>
+            <span class="mode-pill" id="modeBadge" data-i18n="modeDemo">وضع المحاكاة التفاعلي</span>
+          </div>
+          <p id="brandSubtitle" data-i18n="subtitle">منصة إدارة وتسيير شبكة الواي فاي والتحكم بالأجهزة</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="select-wrap" title="Interface">
+          <label for="ifaceSelect" class="sr-only" data-i18n="interface">واجهة الشبكة</label>
+          <select id="ifaceSelect" class="pill-select">
+            <option value="wlan0">wlan0 · Wi-Fi 2.4GHz</option>
+            <option value="wlan1">wlan1 · Wi-Fi 5GHz</option>
+            <option value="eth0">eth0 · Ethernet LAN</option>
+          </select>
+        </div>
+
+        <span class="subnet-badge" id="subnetBadge">192.168.1.0/24</span>
+
+        <button class="icon-btn" id="langToggle" type="button" title="Language">
+          <span id="langLabel">EN</span>
+        </button>
+
+        <button class="icon-btn" id="themeToggle" type="button" title="Theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="settingsBtn" type="button" data-i18n-title="settings" title="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="aboutBtn" type="button" data-i18n-title="about" title="حول المنصة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Action Toolbar (elmoCut-inspired) -->
+    <section class="toolbar card" aria-label="Network Actions">
+      <div class="toolbar-group">
+        <button class="btn btn-primary" id="fastScanBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+          <span data-i18n="fastScan">فحص سريع (ARP)</span>
+        </button>
+        <button class="btn btn-secondary" id="deepScanBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <span data-i18n="deepScan">فحص عميق (Ping)</span>
+        </button>
+        <button class="btn btn-ghost" id="addDeviceBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+          <span data-i18n="addDevice">إضافة جهاز</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-danger-soft" id="blockAllBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" /></svg>
+          <span data-i18n="blockAll">حظر الكل</span>
+        </button>
+        <button class="btn btn-success-soft" id="unblockAllBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12" /></svg>
+          <span data-i18n="unblockAll">السماح للكل</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group toolbar-toggles">
+        <button class="toggle-chip active" id="shieldToggle" type="button" aria-pressed="true">
+          <span class="dot emerald"></span>
+          <span data-i18n="arpShield">درع الحماية</span>
+        </button>
+        <button class="toggle-chip active" id="liveToggle" type="button" aria-pressed="true">
+          <span class="dot cyan pulse"></span>
+          <span data-i18n="liveMonitor">مراقبة حية</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Scan Progress Bar -->
+    <div class="scan-banner hidden" id="scanBanner">
+      <div class="scan-banner-head">
+        <span id="scanLabel">جاري الفحص...</span>
+        <span id="scanPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="scanFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span data-i18n="kpiTotal">إجمالي الأجهزة</span>
+          <span class="kpi-icon indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub">
+          <span class="tag-inline emerald"><b id="kpiOnline">0</b> <span data-i18n="online">متصل</span></span>
+          <span class="tag-inline amber"><b id="kpiLimited">0</b> <span data-i18n="limited">مقيّد</span></span>
+          <span class="tag-inline rose"><b id="kpiBlocked">0</b> <span data-i18n="blocked">محظور</span></span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span data-i18n="kpiDownload">سرعة التحميل الكلية</span>
+          <span class="kpi-icon cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+          </span>
+        </div>
+        <div class="kpi-value"><span id="kpiDown">0.0</span> <small>Mbps</small></div>
+        <div class="kpi-sub" id="kpiDownPeak">الذروة: 0.0 Mbps</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span data-i18n="kpiUpload">سرعة الرفع الكلية</span>
+          <span class="kpi-icon emerald">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+          </span>
+        </div>
+        <div class="kpi-value"><span id="kpiUp">0.0</span> <small>Mbps</small></div>
+        <div class="kpi-sub" id="kpiUpPeak">الذروة: 0.0 Mbps</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span data-i18n="kpiHealth">صحة البوابة والحماية</span>
+          <span class="kpi-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+          </span>
+        </div>
+        <div class="kpi-value"><span id="kpiPing">3</span> <small>ms</small></div>
+        <div class="kpi-sub" id="kpiShieldText">درع الحماية نشط ومؤمّن</div>
+      </article>
+    </section>
+
+    <!-- Chart + Activity Log -->
+    <section class="main-grid">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="trafficTitle">حركة الشبكة المباشرة</h2>
+            <p data-i18n="trafficSub">مراقبة التحميل والرفع خلال آخر 60 ثانية</p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><i class="dot cyan"></i> <span data-i18n="download">تحميل</span></span>
+            <span class="legend-item"><i class="dot emerald"></i> <span data-i18n="upload">رفع</span></span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="trafficChart" height="210"></canvas>
+        </div>
+      </div>
+
+      <div class="card log-card">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="activityTitle">سجل الأحداث</h2>
+            <p data-i18n="activitySub">آخر عمليات الفحص والتحكم والأمان</p>
+          </div>
+          <button class="btn-link" id="clearLogBtn" type="button" data-i18n="clear">مسح</button>
+        </div>
+        <ul class="log-list" id="activityLog"></ul>
+      </div>
+    </section>
+
+    <!-- Devices Table -->
+    <section class="card devices-card">
+      <div class="devices-head">
+        <div>
+          <h2 data-i18n="devicesTitle">الأجهزة المتصلة بالشبكة</h2>
+          <p id="lastScanText">آخر فحص: الآن</p>
+        </div>
+
+        <div class="devices-tools">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input type="search" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="بحث بالاسم أو IP أو MAC أو الشركة..." />
+          </div>
+
+          <select id="sortSelect" class="pill-select">
+            <option value="ip" data-i18n="sortIp">ترتيب: IP</option>
+            <option value="name" data-i18n="sortName">ترتيب: الاسم</option>
+            <option value="down" data-i18n="sortDown">ترتيب: التحميل</option>
+            <option value="up" data-i18n="sortUp">ترتيب: الرفع</option>
+            <option value="status" data-i18n="sortStatus">ترتيب: الحالة</option>
+          </select>
+
+          <button class="btn btn-ghost btn-sm" id="exportCsvBtn" type="button" data-i18n="exportCsv">تصدير CSV</button>
+          <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button" data-i18n="exportJson">تصدير JSON</button>
+        </div>
+      </div>
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab active" data-filter="all" type="button"><span data-i18n="filterAll">الكل</span> <span class="count" id="countAll">0</span></button>
+        <button class="tab" data-filter="online" type="button"><span data-i18n="online">متصل</span> <span class="count" id="countOnline">0</span></button>
+        <button class="tab" data-filter="limited" type="button"><span data-i18n="limited">مقيّد</span> <span class="count" id="countLimited">0</span></button>
+        <button class="tab" data-filter="blocked" type="button"><span data-i18n="blocked">محظور</span> <span class="count" id="countBlocked">0</span></button>
+        <button class="tab" data-filter="trusted" type="button"><span data-i18n="trusted">موثوق</span> <span class="count" id="countTrusted">0</span></button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="devices-table">
+          <thead>
+            <tr>
+              <th data-i18n="colDevice">الجهاز</th>
+              <th data-i18n="colIpMac">عنوان IP / MAC</th>
+              <th data-i18n="colVendor">الشركة</th>
+              <th data-i18n="colSpeed">السرعة الحالية</th>
+              <th data-i18n="colLimit">الحد الأقصى</th>
+              <th data-i18n="colStatus">الحالة</th>
+              <th data-i18n="colActions">التحكم</th>
+            </tr>
+          </thead>
+          <tbody id="devicesBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state hidden" id="emptyState" data-i18n="noResults">لا توجد أجهزة مطابقة للبحث أو التصفية.</div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        <span data-i18n="footerNote">مستوحى من تصميم وفكرة</span>
+        <a href="https://github.com/elmoiv/elmocut" target="_blank" rel="noopener noreferrer">elmoiv/elmocut</a>
+        ·
+        <span data-i18n="footerSafe">منصة ويب لإدارة الشبكة (وضع المحاكاة في المتصفح)</span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Device Details & Bandwidth Limiter Modal -->
+  <div class="modal-backdrop hidden" id="deviceModal" role="dialog" aria-modal="true" aria-labelledby="deviceModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="deviceModalTitle">إعدادات الجهاز</h3>
+          <p id="deviceModalSub" class="muted"></p>
+        </div>
+        <button class="icon-btn" data-close-modal="deviceModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="editAlias" data-i18n="aliasLabel">اسم الجهاز المخصص</label>
+            <input type="text" id="editAlias" class="input" />
+          </div>
+          <div class="field">
+            <label for="editType" data-i18n="typeLabel">نوع الجهاز</label>
+            <select id="editType" class="input">
+              <option value="phone">هاتف / Phone</option>
+              <option value="laptop">حاسوب / Laptop</option>
+              <option value="tv">تلفاز ذكي / Smart TV</option>
+              <option value="tablet">جهاز لوحي / Tablet</option>
+              <option value="console">منصة ألعاب / Console</option>
+              <option value="iot">جهاز ذكي / IoT</option>
+              <option value="router">راوتر / Router</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="limiter-box">
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="downLimitSlider" data-i18n="downLimitLabel">حد سرعة التحميل (Download Limit)</label>
+              <span class="badge-val cyan" id="downLimitVal">غير محدود</span>
+            </div>
+            <input type="range" id="downLimitSlider" min="0" max="100" step="0.5" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="upLimitSlider" data-i18n="upLimitLabel">حد سرعة الرفع (Upload Limit)</label>
+              <span class="badge-val emerald" id="upLimitVal">غير محدود</span>
+            </div>
+            <input type="range" id="upLimitSlider" min="0" max="50" step="0.5" value="0" />
+          </div>
+          <div class="quick-presets">
+            <button type="button" class="chip-btn" data-preset="0,0" data-i18n="presetUnlimited">غير محدود</button>
+            <button type="button" class="chip-btn" data-preset="2,1">2 / 1 Mbps</button>
+            <button type="button" class="chip-btn" data-preset="5,2">5 / 2 Mbps</button>
+            <button type="button" class="chip-btn" data-preset="15,5">15 / 5 Mbps</button>
+            <button type="button" class="chip-btn" data-preset="30,10">30 / 10 Mbps</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="editSchedule" data-i18n="scheduleLabel">جدولة الوصول</label>
+            <select id="editSchedule" class="input">
+              <option value="always" data-i18n="schedAlways">مسموح دائماً</option>
+              <option value="night_block" data-i18n="schedNight">حظر ليلي (23:00 - 06:00)</option>
+              <option value="work_limit" data-i18n="schedWork">تقييد وقت العمل (09:00 - 17:00)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editNotes" data-i18n="notesLabel">ملاحظات</label>
+            <input type="text" id="editNotes" class="input" data-i18n-placeholder="notesPlaceholder" placeholder="مثال: هاتف غرفة المعيشة" />
+          </div>
+        </div>
+
+        <div class="detail-stats" id="deviceStats"></div>
+
+        <div class="dump-box">
+          <div class="dump-head">
+            <span data-i18n="trafficDump">ملخص حركة المرور (Traffic Dump)</span>
+            <span class="muted" id="dumpMeta"></span>
+          </div>
+          <pre id="deviceDump" class="dump-pre"></pre>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-danger-soft" id="modalBlockBtn" type="button"></button>
+        <button class="btn btn-ghost" id="modalDeleteBtn" type="button" data-i18n="deleteDevice">حذف الجهاز</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" data-close-modal="deviceModal" type="button" data-i18n="cancel">إلغاء</button>
+        <button class="btn btn-primary" id="saveDeviceBtn" type="button" data-i18n="save">حفظ التغييرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Device Modal -->
+  <div class="modal-backdrop hidden" id="addModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 data-i18n="addDeviceTitle">إضافة جهاز للشبكة</h3>
+        <button class="icon-btn" data-close-modal="addModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="newName" data-i18n="aliasLabel">اسم الجهاز</label>
+          <input type="text" id="newName" class="input" placeholder="My Phone" />
+        </div>
+        <div class="field">
+          <label for="newIp">IP Address</label>
+          <input type="text" id="newIp" class="input" placeholder="192.168.1.45" />
+        </div>
+        <div class="field">
+          <label for="newMac">MAC Address</label>
+          <input type="text" id="newMac" class="input" placeholder="AA:BB:CC:DD:EE:FF" />
+        </div>
+        <div class="field">
+          <label for="newVendor" data-i18n="colVendor">الشركة</label>
+          <input type="text" id="newVendor" class="input" placeholder="Samsung / Apple / TP-Link" />
+        </div>
+        <div class="field">
+          <label for="newType" data-i18n="typeLabel">نوع الجهاز</label>
+          <select id="newType" class="input">
+            <option value="phone">هاتف / Phone</option>
+            <option value="laptop">حاسوب / Laptop</option>
+            <option value="tv">تلفاز ذكي / Smart TV</option>
+            <option value="tablet">جهاز لوحي / Tablet</option>
+            <option value="console">منصة ألعاب / Console</option>
+            <option value="iot">جهاز ذكي / IoT</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal="addModal" type="button" data-i18n="cancel">إلغاء</button>
+        <button class="btn btn-primary" id="confirmAddBtn" type="button" data-i18n="add">إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 data-i18n="settingsTitle">إعدادات الشبكة والمنصة</h3>
+        <button class="icon-btn" data-close-modal="settingsModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="setSubnet" data-i18n="subnetLabel">قناع الشبكة (Subnet)</label>
+          <select id="setSubnet" class="input">
+            <option value="192.168.1.0/24">192.168.1.0/24</option>
+            <option value="192.168.0.0/24">192.168.0.0/24</option>
+            <option value="10.0.0.0/24">10.0.0.0/24</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setGateway" data-i18n="gatewayLabel">عنوان البوابة (Gateway IP)</label>
+          <input type="text" id="setGateway" class="input" value="192.168.1.1" />
+        </div>
+        <div class="field">
+          <label for="setRefresh" data-i18n="refreshLabel">فترة التحديث (مللي ثانية)</label>
+          <select id="setRefresh" class="input">
+            <option value="1000">1000 ms (1s)</option>
+            <option value="1500" selected>1500 ms (1.5s)</option>
+            <option value="3000">3000 ms (3s)</option>
+          </select>
+        </div>
+        <label class="switch-row">
+          <span data-i18n="autoProtectLabel">تفعيل الحماية التلقائية ضد انتحال ARP</span>
+          <input type="checkbox" id="setAutoProtect" checked />
+        </label>
+        <label class="switch-row">
+          <span data-i18n="autoBlockNewLabel">تنبيه عند انضمام جهاز جديد غير معروف</span>
+          <input type="checkbox" id="setAlertNew" checked />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger-soft" id="resetDataBtn" type="button" data-i18n="resetData">إعادة تعيين البيانات</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button" data-i18n="save">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-backdrop hidden" id="aboutModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 data-i18n="aboutTitle">حول NetCut Pro</h3>
+        <button class="icon-btn" data-close-modal="aboutModal" type="button">✕</button>
+      </div>
+      <div class="modal-body about-body">
+        <p data-i18n="aboutDesc">
+          منصة ويب عصرية لإدارة وتسيير شبكات الواي فاي، مستوحاة من واجهة ومزايا elmoCut مع دعم كامل للغة العربية (RTL) والإنجليزية (LTR)، ومزايا تحديد السرعة، جدولة الوصول، درع الحماية، وتصدير التقارير.
+        </p>
+        <div class="info-callout">
+          <strong data-i18n="aboutNoticeTitle">ملاحظة تقنية:</strong>
+          <p data-i18n="aboutNoticeBody">
+            تعمل هذه النسخة في وضع المحاكاة التفاعلي داخل المتصفح (لأن المتصفحات لا تملك صلاحية فحص Layer-2/ARP مباشرةً لأسباب أمنية). يمكنك إضافة أجهزتك يدوياً أو ربط الواجهة بواجهة API محلية مصرح بها من الراوتر.
+          </p>
+        </div>
+        <p class="muted" style="margin-top: 12px;">
+          GitHub Reference: <a href="https://github.com/elmoiv/elmocut" target="_blank" rel="noopener noreferrer">elmoiv/elmocut</a>
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" data-close-modal="aboutModal" type="button" data-i18n="close">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
