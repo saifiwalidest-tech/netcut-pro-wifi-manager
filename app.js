@@ -4,6 +4,14 @@
   const I18N = {
     ar: {
       modeDemo: "وضع المحاكاة التفاعلي",
+      modeLive: "بيانات شبكة حقيقية",
+      importJson: "استيراد JSON",
+      openPortsLabel: "المنافذ المفتوحة المكتشفة (Open Ports)",
+      noOpenPorts: "لم يتم رصد منافذ شائعة مفتوحة",
+      agentUrlLabel: "رابط الفاحص المحلي (scanner.py API)",
+      importSuccess: "تم استيراد الأجهزة الحقيقية بنجاح",
+      importError: "تعذّر قراءة ملف JSON. تأكد من التنسيق الصحيح.",
+      agentError: "تعذّر الاتصال بالفاحص المحلي — تأكد من تشغيل scanner.py --serve",
       subtitle: "منصة إدارة وتسيير شبكة الواي فاي والتحكم بالأجهزة",
       interface: "واجهة الشبكة",
       settings: "الإعدادات",
@@ -102,6 +110,14 @@
     },
     en: {
       modeDemo: "Interactive Demo Mode",
+      modeLive: "Live Network Data",
+      importJson: "Import JSON",
+      openPortsLabel: "Detected Open Ports",
+      noOpenPorts: "No common open ports detected",
+      agentUrlLabel: "Local Scanner API (scanner.py)",
+      importSuccess: "Real devices imported successfully",
+      importError: "Could not read JSON file. Please verify the format.",
+      agentError: "Could not reach local scanner — make sure scanner.py --serve is running",
       subtitle: "Wi-Fi Network Management & Device Control Platform",
       interface: "Network Interface",
       settings: "Settings",
@@ -240,6 +256,8 @@
     subnet: saved?.subnet || "192.168.1.0/24",
     gateway: saved?.gateway || "192.168.1.1",
     refreshMs: saved?.refreshMs || 1500,
+    agentUrl: saved?.agentUrl || "",
+    dataMode: saved?.dataMode || "demo",
     shieldOn: saved?.shieldOn ?? true,
     liveOn: true,
     alertNew: saved?.alertNew ?? true,
@@ -266,6 +284,8 @@
         subnet: state.subnet,
         gateway: state.gateway,
         refreshMs: state.refreshMs,
+        agentUrl: state.agentUrl,
+        dataMode: state.dataMode,
         shieldOn: state.shieldOn,
         alertNew: state.alertNew,
         devices: state.devices,
@@ -311,6 +331,9 @@
 
     $("subnetBadge").textContent = state.subnet;
     $("ifaceSelect").value = state.iface;
+    const badge = $("modeBadge");
+    badge.textContent = state.dataMode === "live" ? t("modeLive") : t("modeDemo");
+    badge.classList.toggle("live", state.dataMode === "live");
     $("lastScanText").textContent = `${t("lastScanPrefix")}: ${state.lastScan}`;
     $("kpiShieldText").textContent = state.shieldOn ? t("shieldOn") : t("shieldOff");
     updateToggleChips();
@@ -593,8 +616,89 @@
     drawChart();
   }
 
-  function runScan(type) {
+  const PORT_NAMES = {
+    22: "SSH", 53: "DNS", 80: "HTTP", 443: "HTTPS", 445: "SMB",
+    554: "RTSP/Cam", 8000: "Hikvision", 8008: "Cast/TV", 8080: "HTTP-Alt",
+    37777: "Dahua CCTV", 62078: "iOS"
+  };
+
+  function applyImportedPayload(payload, sourceLabel) {
+    const list = Array.isArray(payload) ? payload : payload?.devices;
+    if (!Array.isArray(list) || list.length === 0) {
+      throw new Error("empty");
+    }
+    state.devices = list.map((item, idx) => ({
+      id: item.id || `imp-${idx}-${Date.now()}`,
+      name: item.name || item.hostname || `Device ${idx + 1}`,
+      hostname: item.hostname || "",
+      ip: String(item.ip || "192.168.1.2"),
+      mac: String(item.mac || "00:00:00:00:00:00").toUpperCase(),
+      vendor: item.vendor || "Unknown",
+      type: TYPE_ICON[item.type] ? item.type : "phone",
+      isGateway: Boolean(item.isGateway),
+      isSelf: Boolean(item.isSelf),
+      blocked: Boolean(item.blocked),
+      trusted: Boolean(item.trusted),
+      downLimit: Number(item.downLimit || 0),
+      upLimit: Number(item.upLimit || 0),
+      down: Number(item.down || 0),
+      up: Number(item.up || 0),
+      baseDown: Number(item.baseDown || item.down || 0),
+      baseUp: Number(item.baseUp || item.up || 0),
+      ping: Number(item.ping || 0),
+      usageMB: Number(item.usageMB || 0),
+      schedule: item.schedule || "always",
+      openPorts: Array.isArray(item.openPorts) ? item.openPorts : [],
+      notes: item.notes || ""
+    }));
+    if (payload && !Array.isArray(payload)) {
+      if (payload.subnet) state.subnet = payload.subnet;
+      if (payload.gateway) state.gateway = payload.gateway;
+      if (payload.mode === "live") state.dataMode = "live";
+      else state.dataMode = "live";
+    } else {
+      state.dataMode = "live";
+    }
+    state.lastScan = payload?.scannedAt || new Date().toLocaleTimeString();
+    addLog(`${t("importSuccess")} (${state.devices.length}) — ${sourceLabel}`, "emerald");
+    toast(`${t("importSuccess")} (${state.devices.length})`, "emerald");
+    applyI18n();
+    persist();
+  }
+
+  async function runScan(type) {
     if (state.scanning) return;
+
+    // If a local scanner.py API URL is configured, perform a REAL scan
+    if (state.agentUrl) {
+      state.scanning = true;
+      $("fastScanBtn").disabled = true;
+      $("deepScanBtn").disabled = true;
+      $("scanBanner").classList.remove("hidden");
+      $("scanLabel").textContent = type === "fast" ? t("scanningFast") : t("scanningDeep");
+      $("scanFill").style.width = "55%";
+      $("scanPercent").textContent = "55%";
+      try {
+        const sep = state.agentUrl.includes("?") ? "&" : "?";
+        const url = type === "deep" ? `${state.agentUrl}${sep}deep=1` : state.agentUrl;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        $("scanFill").style.width = "100%";
+        $("scanPercent").textContent = "100%";
+        applyImportedPayload(json, "scanner.py");
+      } catch (err) {
+        toast(t("agentError"), "rose");
+        addLog(`${t("agentError")}: ${err.message}`, "rose");
+      } finally {
+        state.scanning = false;
+        $("fastScanBtn").disabled = false;
+        $("deepScanBtn").disabled = false;
+        setTimeout(() => $("scanBanner").classList.add("hidden"), 450);
+      }
+      return;
+    }
+
     state.scanning = true;
     $("fastScanBtn").disabled = true;
     $("deepScanBtn").disabled = true;
@@ -690,6 +794,14 @@
       <div class="stat-mini"><span>${t("pingLabel")}</span><strong>${d.ping ? `${d.ping} ms` : "—"}</strong></div>
       <div class="stat-mini"><span>${t("lastSeen")}</span><strong>${t("now")}</strong></div>
     `;
+
+    const portsEl = $("devicePorts");
+    const ports = Array.isArray(d.openPorts) ? d.openPorts : [];
+    if (ports.length > 0) {
+      portsEl.innerHTML = ports.map((p) => `<span class="port-chip">${p} (${PORT_NAMES[p] || "TCP"})</span>`).join("");
+    } else {
+      portsEl.innerHTML = `<span class="muted">${t("noOpenPorts")}</span>`;
+    }
 
     $("dumpMeta").textContent = d.blocked ? t("blocked") : t("online");
     const ts = () => new Date().toLocaleTimeString([], { hour12: false });
@@ -905,6 +1017,7 @@
   $("settingsBtn").addEventListener("click", () => {
     $("setSubnet").value = state.subnet;
     $("setGateway").value = state.gateway;
+    $("setAgentUrl").value = state.agentUrl || "";
     $("setRefresh").value = String(state.refreshMs);
     $("setAutoProtect").checked = state.shieldOn;
     $("setAlertNew").checked = state.alertNew;
@@ -920,6 +1033,7 @@
   $("saveSettingsBtn").addEventListener("click", () => {
     state.subnet = $("setSubnet").value;
     state.gateway = $("setGateway").value.trim() || "192.168.1.1";
+    state.agentUrl = $("setAgentUrl").value.trim();
     state.refreshMs = Number($("setRefresh").value) || 1500;
     state.shieldOn = $("setAutoProtect").checked;
     state.alertNew = $("setAlertNew").checked;
@@ -934,6 +1048,8 @@
   $("resetDataBtn").addEventListener("click", () => {
     localStorage.removeItem(STORAGE_KEY);
     state.devices = defaultDevices();
+    state.dataMode = "demo";
+    state.agentUrl = "";
     state.logs = [];
     state.peakDown = 0;
     state.peakUp = 0;
@@ -945,6 +1061,23 @@
 
   $("aboutBtn").addEventListener("click", () => $("aboutModal").classList.remove("hidden"));
   $("clearLogBtn").addEventListener("click", () => { state.logs = []; renderLogs(); persist(); });
+
+  $("importJsonBtn").addEventListener("click", () => $("importJsonInput").click());
+  $("importJsonInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        applyImportedPayload(parsed, file.name);
+      } catch (_) {
+        toast(t("importError"), "rose");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
 
   $("exportJsonBtn").addEventListener("click", () => {
     exportFile("network-devices.json", JSON.stringify(state.devices, null, 2), "application/json");
