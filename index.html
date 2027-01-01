@@ -225,6 +225,8 @@
             <option value="status" data-i18n="sortStatus">ترتيب: الحالة</option>
           </select>
 
+          <button class="btn btn-ghost btn-sm" id="importJsonBtn" type="button" data-i18n="importJson">استيراد JSON</button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
           <button class="btn btn-ghost btn-sm" id="exportCsvBtn" type="button" data-i18n="exportCsv">تصدير CSV</button>
           <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button" data-i18n="exportJson">تصدير JSON</button>
         </div>
@@ -340,6 +342,11 @@
 
         <div class="detail-stats" id="deviceStats"></div>
 
+        <div class="field" id="devicePortsWrap">
+          <label data-i18n="openPortsLabel">المنافذ المفتوحة المكتشفة (Open Ports)</label>
+          <div class="ports-chips" id="devicePorts"></div>
+        </div>
+
         <div class="dump-box">
           <div class="dump-head">
             <span data-i18n="trafficDump">ملخص حركة المرور (Traffic Dump)</span>
@@ -421,6 +428,10 @@
         <div class="field">
           <label for="setGateway" data-i18n="gatewayLabel">عنوان البوابة (Gateway IP)</label>
           <input type="text" id="setGateway" class="input" value="192.168.1.1" />
+        </div>
+        <div class="field">
+          <label for="setAgentUrl" data-i18n="agentUrlLabel">رابط الفاحص المحلي (scanner.py API)</label>
+          <input type="url" id="setAgentUrl" class="input mono" placeholder="http://127.0.0.1:8787/api/devices" style="width:100%" />
         </div>
         <div class="field">
           <label for="setRefresh" data-i18n="refreshLabel">فترة التحديث (مللي ثانية)</label>
