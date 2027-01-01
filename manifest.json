@@ -1,0 +1,9 @@
+{
+  "name": "NetCut Pro — Wi-Fi Network Manager",
+  "short_name": "NetCut Pro",
+  "description": "Modern bilingual Arabic/English Wi-Fi network management and device control platform inspired by elmoCut.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#6366f1"
+}
