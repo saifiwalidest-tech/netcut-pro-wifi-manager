@@ -153,6 +153,12 @@ a:hover {
   border: 1px solid rgba(245, 158, 11, 0.28);
 }
 
+.mode-pill.live {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
 .topbar-controls {
   display: flex;
   align-items: center;
@@ -183,6 +189,8 @@ a:hover {
   background: var(--indigo-soft);
   color: #a5b4fc;
   border: 1px solid rgba(99, 102, 241, 0.28);
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 html[data-theme="light"] .subnet-badge {
@@ -548,6 +556,8 @@ html[data-theme="light"] .subnet-badge {
   font-size: 0.72rem;
   color: var(--muted);
   white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 /* Devices Card */
@@ -705,11 +715,19 @@ html[data-theme="light"] .subnet-badge {
 .device-meta {
   font-size: 0.75rem;
   color: var(--muted);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+  white-space: nowrap;
 }
 
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8rem;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .copy-mac {
@@ -720,6 +738,10 @@ html[data-theme="light"] .subnet-badge {
   font-size: 0.74rem;
   cursor: pointer;
   padding: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  white-space: nowrap;
 }
 .copy-mac:hover {
   color: var(--cyan);
@@ -737,6 +759,8 @@ html[data-theme="light"] .subnet-badge {
   justify-content: space-between;
   font-size: 0.76rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .speed-down { color: var(--cyan); }
@@ -1009,6 +1033,27 @@ input[type="range"] {
 .stat-mini strong {
   font-size: 0.92rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+.ports-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.port-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .dump-box {
@@ -1034,6 +1079,8 @@ input[type="range"] {
   overflow-x: auto;
   white-space: pre-wrap;
   max-height: 130px;
+  direction: ltr;
+  text-align: left;
 }
 
 .switch-row {
